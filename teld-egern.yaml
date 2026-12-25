@@ -1,0 +1,19 @@
+{
+  "name": "特来电去广告",
+  "description": "移除任务中心轮播接口中由 CMS_StationAd 下发的推广内容，保留其他任务数据。",
+  "author": "jiamin",
+  "homepage": "https://github.com/1234TS/jiamin/tree/clash",
+  "mitm": {
+    "hostnames": {
+      "includes": ["sgi.teld.cn"]
+    }
+  },
+  "body_rewrites": [
+    {
+      "response_jq": {
+        "match": "(?i)^https://sgi\\.teld\\.cn/api/invoke\\?SID=ATMS-MissioncenterSlideshow(?:&|$)",
+        "filter": "if (.data | type) == \"array\" then .data |= map(select(.MissionFrom != \"CMS_StationAd\")) else . end"
+      }
+    }
+  ]
+}
