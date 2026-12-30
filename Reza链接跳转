@@ -1,20 +1,33 @@
-name: "Reza (Telegram) 链接跳转修复"
-description: "将 t.me 链接重写为 tg:// Scheme 直接唤起客户端，避免网页跳转失效"
-author: "Custom"
-
-# 1. 将 t.me 常见链接直接 302 重写为 tg:// resolve 协议
-url_rewrites:
-  # 频道/群组/用户名链接：https://t.me/username -> tg://resolve?domain=username
-  - match: "^https?://t\\.me/([a-zA-Z0-9_]{5,32})(?:/([0-9]+))?$"
-    location: "tg://resolve?domain=$1&post=$2"
-    status_code: 302
-  # 私有群组邀请链接：https://t.me/+xxxx -> tg://join?invite=xxxx
-  - match: "^https?://t\\.me/\\+([a-zA-Z0-9_-]+)$"
-    location: "tg://join?invite=$1"
-    status_code: 302
-
-# 2. 对 t.me 启用 MitM 解密，确保重写规则生效
+name: Reza重定向
+description: 将公开或私有群组、频道、消息及邀请链接的 t.me 短链直接 307 重定向至 Reza 客户端打开。
+author: Custom
+dns: {}
+rewrites:
+# 1. 公开群组/频道/用户（带消息ID，如 t.me/username/123）
+- match: ^https://t\.me/([A-Za-z][A-Za-z0-9_]{3,30}[A-Za-z0-9])/([0-9]+)/?$
+  actions:
+  - redirect:
+      status: 307
+      location: reza://resolve?domain=${1}&post=${2}
+# 2. 公开群组/频道/用户（不带消息ID）
+- match: ^https://t\.me/([A-Za-z][A-Za-z0-9_]{3,30}[A-Za-z0-9])/?$
+  actions:
+  - redirect:
+      status: 307
+      location: reza://resolve?domain=${1}
+# 3. 私有群组/频道邀请链接（t.me/+xxxx）
+- match: ^https://t\.me/\+([A-Za-z0-9_-]+)/?$
+  actions:
+  - redirect:
+      status: 307
+      location: reza://join?invite=${1}
+# 4. 旧版私有邀请链接（t.me/joinchat/xxxx）
+- match: ^https://t\.me/joinchat/([A-Za-z0-9_-]+)/?$
+  actions:
+  - redirect:
+      status: 307
+      location: reza://join?invite=${1}
 mitm:
   hostnames:
     includes:
-      - t.me
+    - t.me
