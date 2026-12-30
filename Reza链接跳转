@@ -1,5 +1,5 @@
 name: Reza重定向
-description: 将公开或私有群组、频道、消息及邀请链接的 t.me 短链直接 307 重定向至 Reza 客户端打开。
+description: 将公开或私有群组、频道、消息及邀请链接的 t.me 短链直接 307 重定向至 Reza 打开。
 author: Custom
 dns: {}
 rewrites:
