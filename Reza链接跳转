@@ -1,0 +1,20 @@
+name: "Reza (Telegram) 链接跳转修复"
+description: "将 t.me 链接重写为 tg:// Scheme 直接唤起客户端，避免网页跳转失效"
+author: "Custom"
+
+# 1. 将 t.me 常见链接直接 302 重写为 tg:// resolve 协议
+url_rewrites:
+  # 频道/群组/用户名链接：https://t.me/username -> tg://resolve?domain=username
+  - match: "^https?://t\\.me/([a-zA-Z0-9_]{5,32})(?:/([0-9]+))?$"
+    location: "tg://resolve?domain=$1&post=$2"
+    status_code: 302
+  # 私有群组邀请链接：https://t.me/+xxxx -> tg://join?invite=xxxx
+  - match: "^https?://t\\.me/\\+([a-zA-Z0-9_-]+)$"
+    location: "tg://join?invite=$1"
+    status_code: 302
+
+# 2. 对 t.me 启用 MitM 解密，确保重写规则生效
+mitm:
+  hostnames:
+    includes:
+      - t.me
